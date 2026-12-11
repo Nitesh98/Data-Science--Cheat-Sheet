@@ -1,7 +1,7 @@
 """
 Paired Monte Carlo simulation: for the SAME initial stock and the SAME
 underlying demand draw, simulate a 16-week sell-through season under three
-commercial models a platform like Myntra/Ajio runs with footwear brands:
+commercial models a fashion e-commerce platform runs with footwear brands:
 
   MP  (Marketplace)     -- brand owns inventory AND sets price/markdown.
                            Platform earns a commission on GMV, bears no

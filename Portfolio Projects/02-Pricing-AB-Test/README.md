@@ -6,7 +6,7 @@ statistical analysis run against simulated session data.
 
 > **Data note:** `experiment_data.csv` is **synthetically simulated** with a
 > known, injected true effect (see `simulate_experiment.py`) — not a real
-> Myntra experiment. The point is to demonstrate the design → analysis →
+> company experiment. The point is to demonstrate the design → analysis →
 > recommendation discipline end to end, including how to write up a result
 > that *isn't* a clean win (this one has a real guardrail regression).
 
