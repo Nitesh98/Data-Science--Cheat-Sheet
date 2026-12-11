@@ -7,7 +7,7 @@ No real company data -- every brand, number and event below is made up.
 Tables
 ------
 dim_style     brand x article_type: commercial model (OR/SOR/MP), MRP, planned
-              discount, planned Myntra rebate (MP only), price band
+              discount, planned platform rebate (MP only), price band
 hour_curve    share of a day's traffic that lands in each hour (sums to 1)
 plan_phasing  AOP -> MoP -> DoD: the weight each day of the month gets
 plan_daily    phased plan per date x brand x article_type x channel x city_tier
@@ -22,7 +22,7 @@ Funnel identity used everywhere (so every rupee of gap can be explained):
 
 HIDDEN STORY (what the agents should discover -- don't show them this file):
   1. Stridex (OR) price hike from Sep 10: discount 35% -> 28%. ASP up, consideration down, GM up.
-  2. Vantage (MP) rebate budget exhausted from Sep 16: Myntra rebate 8% -> 2%.
+  2. Vantage (MP) rebate budget exhausted from Sep 16: platform rebate 8% -> 2%.
   3. App traffic in Tier-2/Tier-3 cities down 20% from Sep 18 (campaign paused).
   4. Coastline (SOR) flip-flops/sandals running ~5% above plan (traffic tailwind).
   5. TODAY from 11:00: UrbanKick sneakers ATC/PDP collapses ~45% -- because sizes 8-10 sold out
@@ -40,7 +40,7 @@ from datetime import date, timedelta
 
 import config
 
-# brand, article_type, model, MRP, planned total discount, planned Myntra rebate (MP), traffic weight
+# brand, article_type, model, MRP, planned total discount, planned platform rebate (MP), traffic weight
 STYLES = [
     ("Stridex",       "Sports Shoes", "OR",  4499, 0.35, 0.00, 1.4),
     ("Stridex",       "Casual Shoes", "OR",  2999, 0.35, 0.00, 0.8),

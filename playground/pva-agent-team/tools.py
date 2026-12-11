@@ -239,7 +239,7 @@ def pricing_check(period):
         cons = A["consideration"] / P["consideration"] - 1
         out.append({
             "brand": brand, "commercial_model": models[brand],
-            "lever": "rebate (Myntra-funded)" if models[brand] == "MP" else "selling price / discount",
+            "lever": "rebate (platform-funded)" if models[brand] == "MP" else "selling price / discount",
             "discount_pct_actual": _r(A["discount_pct"]), "discount_pct_plan": _r(P["discount_pct"]),
             "discount_diff_pp": _r(disc_pp, 2),
             "rebate_pct_actual": _r(A["rebate_pct"]), "rebate_pct_plan": _r(P["rebate_pct"]),

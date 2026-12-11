@@ -325,7 +325,7 @@ SPECS = {
         "description": "MP brands: monthly rebate budget, spent MTD, remaining, current (7-day) vs plan rebate %.",
         "input_schema": {"type": "object", "properties": {}}},
     "simulate_rebate": {
-        "description": "Rest-of-month GMV, GM and extra rebate cost if ONE MP brand's Myntra rebate is set to rebate_pct (e.g. 0.08).",
+        "description": "Rest-of-month GMV, GM and extra rebate cost if one MP brand's platform rebate is set to rebate_pct (e.g. 0.08).",
         "input_schema": {"type": "object", "properties": {"brand": _BRAND, "rebate_pct": {"type": "number"}},
                          "required": ["brand", "rebate_pct"]}},
     "optimize_rebate": {
