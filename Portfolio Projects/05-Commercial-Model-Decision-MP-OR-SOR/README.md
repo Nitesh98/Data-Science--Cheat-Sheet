@@ -1,7 +1,7 @@
 # Commercial Model Decision: MP vs. OR vs. SOR
 
 A pricing-and-inventory-control model for the actual commercial question a
-fashion e-commerce platform (Myntra, Ajio, and similar) faces with every
+fashion e-commerce platform faces with every
 brand: **which commercial model should we run this brand/category under?**
 
 - **MP (Marketplace)** — the brand owns inventory *and* sets price; the

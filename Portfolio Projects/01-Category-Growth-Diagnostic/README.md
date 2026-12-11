@@ -6,7 +6,7 @@ growth coming from, is it healthy or discount-fuelled, which cohorts and
 channels are actually working, and what would I tell leadership to do next.
 
 > **Data note:** `orders.csv` is **synthetically generated** by
-> `generate_data.py` (seeded, reproducible) — it is *not* real Myntra or any
+> `generate_data.py` (seeded, reproducible) — it is *not* any real
 > company's data. It's built with realistic e-commerce dynamics (seasonality,
 > discount-driven demand, customer retention decay, sizing-driven returns) so
 > the analyses below have genuine signal to recover. Say this plainly if

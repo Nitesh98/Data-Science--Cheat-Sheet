@@ -1,13 +1,11 @@
 # Portfolio Projects — Men's Footwear, Revenue & Growth
 
-Five connected case studies (plus a presentation deck) built to support a
-**Senior Manager, Analytics** promotion case (same vertical) or a **pivot
-into Product Management** — set in men's footwear e-commerce, the author's
-actual working domain.
+Five connected case studies (plus a presentation deck) covering analytics
+and product work, set in men's footwear e-commerce.
 
 **Read this before anything else:** all data here is **synthetically
 generated** (seeded, reproducible — see each project's `generate_data.py` /
-`simulate_experiment.py`). None of it is real Myntra data or any company's
+`simulate_experiment.py`). None of it is real company data or any company's
 real numbers. Every project says this again in its own README. The
 deliverable is the *method* — SQL, statistics, experiment design, and
 product prioritization done rigorously — not a specific number to
