@@ -2,7 +2,7 @@
 Tools for the periodic packs (brand-partner packs, monthly review).
 
     brand_scorecard   everything about ONE brand in one call, split into what is
-                      shareable with the brand partner and what is Myntra-internal
+                      shareable with the brand partner and what is platform-internal
     weekly_trend      week-by-week PvA for the month so far (category or a slice)
 """
 from datetime import timedelta

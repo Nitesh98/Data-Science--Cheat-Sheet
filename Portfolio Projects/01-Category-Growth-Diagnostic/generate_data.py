@@ -1,7 +1,7 @@
 """
 Synthetic order-level dataset for the Men's Footwear category diagnostic.
 
-IMPORTANT: This is SIMULATED data, not real Myntra data. It is built to
+IMPORTANT: This is SIMULATED data, not real company data. It is built to
 have realistic, internally-consistent patterns (seasonality, discount
 elasticity, cohort retention, channel mix, sizing-driven returns) so the
 downstream SQL/Python analyses have real signal to recover -- while making
