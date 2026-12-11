@@ -26,7 +26,7 @@ import tools
 CONTEXT = f"""You are part of an analytics agent team for the men's footwear category of an Indian fashion e-commerce company
 (ALL data is synthetic). Today is {config.AS_OF_DATE} and intraday data is loaded up to {config.AS_OF_HOUR:02d}:00.
 Glossary: AOP = annual operating plan; MoP = monthly plan; DoD phasing = the daily split of the monthly plan;
-PvA = actual / plan; MTD = 1st of month to yesterday; GM = gross margin (Myntra's). Commercial models:
+PvA = actual / plan; MTD = 1st of month to yesterday; GM = gross margin (the platform's). Commercial models:
 OR = outright (we own inventory and set price); SOR = sale-or-return (we set price, fixed margin share);
 MP = marketplace (brand sets price; we can only fund extra discount via rebate, which comes out of our GM).
 Funnel: GMV = Sessions x LV/session x PDP CTR x Consideration (ATC/PDP) x Checkout (orders/ATC) x UPT x ASP.

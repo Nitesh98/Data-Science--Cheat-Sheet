@@ -19,9 +19,7 @@ rather than scattered into the topic folders above.
 
 ## `Portfolio Projects/`
 
-Resume/interview portfolio work for the repo owner (Manager, Analytics —
-Revenue & Growth, men's footwear category at Myntra), aimed at a Senior
-Manager Analytics promotion case or a Product Management pivot. Five
+Analytics and product portfolio work set in men's footwear e-commerce. Five
 connected case studies (category growth diagnostic, an A/B test, a PM
 PRD+roadmap, a causal DiD follow-up to project 01's confounded elasticity
 finding, and a commercial-model [MP/OR/SOR] decision simulation that reuses

@@ -59,7 +59,7 @@ CLIENT_TOOLS = [
     {"name": "create_plan",
      "description": ("Turn a goal into a concrete, dated action plan: saves the goal to memory and creates one "
                      "task per step, all linked to the goal. Use for multi-week aims ('run a 10k by March', "
-                     "'prepare for my promotion case'). Make steps small, specific and realistically dated."),
+                     "'prepare for my quarterly review'). Make steps small, specific and realistically dated."),
      "input_schema": {"type": "object", "properties": {
          "goal": {"type": "string"},
          "steps": {"type": "array", "items": {"type": "object", "properties": {
