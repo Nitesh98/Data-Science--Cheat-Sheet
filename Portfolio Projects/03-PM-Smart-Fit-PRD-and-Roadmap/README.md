@@ -29,5 +29,4 @@ from Project 02's A/B test, not a guess. And the roadmap write-up explicitly
 flags where an initiative's confidence score should stay low because an
 earlier project already surfaced a confound (the discount-calendar
 initiative) — showing the analytical rigor carrying through into the
-product-prioritization decision, which is the connective tissue a Senior
-Manager Analytics → PM transition story needs to make explicit.
+product-prioritization decision, which is the connective tissue between analytics and product work.

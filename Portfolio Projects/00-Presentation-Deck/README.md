@@ -1,7 +1,7 @@
 # Presentation Deck
 
-A 10-slide walkthrough of the four portfolio case studies — for an
-interview, a promotion packet, or a portfolio review.
+A 10-slide walkthrough of the four portfolio case studies — for a
+portfolio review.
 
 ## ⚠️ Please open and check this before relying on it
 
