@@ -1,6 +1,6 @@
 """
 Builds Portfolio_Overview.pptx -- a 10-slide walkthrough of the four
-portfolio case studies, for interview/promotion-packet use.
+portfolio case studies, for portfolio reviews.
 
 Every number below is transcribed from an already-computed, committed
 output file (cited in each comment) -- the same numbers verified in
@@ -98,7 +98,7 @@ def build():
     s.add_rect(MARGIN, 6.6, W - 2 * MARGIN, 0.55, fill=ICE, radius=True)
     s.add_textbox(MARGIN + 0.25, 6.6, W - 2 * MARGIN - 0.5, 0.55,
                   [("Note: every dataset here is synthetically generated and seeded (see each project's generate_data.py) "
-                    "-- this demonstrates method, not real Myntra numbers.", 10.5, NAVY, False)], anchor="ctr")
+                    "-- this demonstrates method, not real company numbers.", 10.5, NAVY, False)], anchor="ctr")
 
     # ================= Slide 3: Project 01 headline =================
     # Source: 01-Category-Growth-Diagnostic/findings.json + sql_queries/results/01_monthly_revenue_and_growth.md
