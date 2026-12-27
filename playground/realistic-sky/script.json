@@ -8,7 +8,7 @@
     { "from": 10.4, "to": 13.45, "card": { "tag": "THE DATA", "rows": [["1.3×", "as much violet as blue in skylight"], ["90×", "the eye response to blue vs violet"]], "src": "Sunlight: ASTM G173 · Eye: CIE 1931", "url": "pypi.org/project/pvlib · colour-science" } },
     { "from": 13.8, "to": 16.4, "text": "At sunset, light crosses 38× the air.", "hi": "38×", "color": "#ffd28a" },
     { "from": 16.6, "to": 19.4, "text": "Blue scatters away. Red gets through.", "hi": "Red", "color": "#ff9d6b", "sub": "You get a few minutes. Look up tonight." },
-    { "from": 19.85, "to": 24.0, "text": "What colour is your sky right now?", "hi": "colour", "color": "#d9b8ff", "follow": true }
+    { "from": 19.85, "to": 99, "text": "What colour is your sky right now?", "hi": "colour", "color": "#d9b8ff", "follow": true }
   ],
   "cover": { "tag": "PHYSICS IN 24 SECONDS", "lines": ["Why isn't", "the sky", "violet?"], "hi": "violet?" },
   "youtube": { "title": "Why isn't the sky violet? #shorts", "hashtags": "#shorts #physics #science #sky #sunset" },
