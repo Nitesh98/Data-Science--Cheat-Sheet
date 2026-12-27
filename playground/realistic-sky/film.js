@@ -18,7 +18,7 @@ async function init(w, h, get) { cv.width = W = w; cv.height = H = h; for (const
   T.trans = target(256, 64); T.multi = target(32, 32); T.sky = target(256, 160); T.main = target(W, H); T.cloud = target(W >> 1, H >> 1); T.comp = target(W, H); T.b1 = target(W >> 2, H >> 2); T.b2 = target(W >> 4, H >> 4); T.b3 = target(W >> 5, H >> 5);
   pass(P.TRANS, T.trans, {}, {}); pass(P.MULTI, T.multi, { uT: T.trans }, {}); }
 const ground = (x, z) => { const i = Math.round((x / 14 + .5) * 2048), j = Math.round((z / 14 + .5) * 2048); return i < 0 || j < 0 || i > 2047 || j > 2047 ? -.16 : terrain[(j * 2048 + i) * 4]; };
-const lerp = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : a + (b - a) * k, val = (v, k) => (v && v.from !== undefined ? lerp(v.from, v.to, k) : v);
+const lerp = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : a + (b - a) * k, val = (v, k) => (v && v.from !== undefined ? lerp(v.from, v.to, Math.pow(Math.max(0, k), v.pow || 1)) : v);
 const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 function camera(s, k) { const c = val(s.cam, k), a = val(s.look, k), f = norm(a.map((v, i) => v - c[i])), r0 = norm(cross(f, [0, 1, 0])), u0 = cross(r0, f), b = val(s.roll || 0, k), r = r0.map((v, i) => v * Math.cos(b) + u0[i] * Math.sin(b)); return { uCam: c, uFwd: f, uRight: r, uUp: cross(r, f) }; }
 function draw(s, k, frame, secs) { const c = camera(s, k), dk = 1 / (24 * secs), p = camera(s, k - dk), el = val(s.sun, k)[0] * Math.PI / 180, az = val(s.sun, k)[1] * Math.PI / 180, tm = (s.t0 || 0) + k * secs;
