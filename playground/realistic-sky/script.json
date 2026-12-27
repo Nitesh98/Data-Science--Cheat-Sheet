@@ -1,0 +1,18 @@
+{
+  "title": "Why isn't the sky violet?",
+  "captions": [
+    { "from": 0.0, "to": 3.25, "text": "Your sky sends you more violet than blue.", "hi": "violet", "color": "#b79cff" },
+    { "from": 3.55, "to": 6.65, "text": "Air scatters violet harder than blue.", "hi": "violet", "color": "#b79cff", "bars": [["Violet", 1.9, "#b79cff"], ["Blue", 1.0, "#6fb1ff"]], "note": "Scattering strength, 400 nm vs 470 nm" },
+    { "from": 6.95, "to": 8.35, "text": "So why does it look blue?", "hi": "blue?", "color": "#8cc4ff" },
+    { "from": 8.45, "to": 10.1, "text": "Your eyes barely see violet.", "hi": "barely", "color": "#ffd28a" },
+    { "from": 10.4, "to": 13.45, "card": { "tag": "THE DATA", "rows": [["1.3×", "as much violet as blue in skylight"], ["90×", "the eye response to blue vs violet"]], "src": "Sunlight: ASTM G173 · Eye: CIE 1931", "url": "pypi.org/project/pvlib · colour-science" } },
+    { "from": 13.8, "to": 16.4, "text": "At sunset, light crosses 38× the air.", "hi": "38×", "color": "#ffd28a" },
+    { "from": 16.6, "to": 19.4, "text": "Blue scatters away. Red gets through.", "hi": "Red", "color": "#ff9d6b", "sub": "You get a few minutes. Look up tonight." },
+    { "from": 19.85, "to": 24.0, "text": "What colour is your sky right now?", "hi": "colour", "color": "#d9b8ff", "follow": true }
+  ],
+  "cover": { "tag": "PHYSICS IN 24 SECONDS", "lines": ["Why isn't", "the sky", "violet?"], "hi": "violet?" },
+  "youtube": { "title": "Why isn't the sky violet? #shorts", "hashtags": "#shorts #physics #science #sky #sunset" },
+  "instagram": { "hashtags": "#physics #science #sky #sunset #learnontheinternet #reels" },
+  "body": "Your sky sends you more violet light than blue. You just can't see it well.\n\n• Air scatters short wavelengths hardest, so violet (400 nm) scatters about 1.9× as strongly as blue (470 nm).\n• In clear-sky light, that leaves roughly 1.3× as much violet as blue.\n• But your eye responds about 90× as strongly to blue as to violet.\n• At sunset, sunlight crosses about 38× as much air as when it is overhead. The blue is scattered out on the way, and red gets through.\n\nWorked out from: ASTM G173 sunlight spectrum, CIE 1931 eye response (V(λ)), and the Kasten & Young (1989) air-mass formula. Bands compared: 380-425 nm vs 450-495 nm, single scattering, clear sky.\n\nEvery mountain, wave and cloud here is computer generated: the sky colours come from simulating real light scattering.",
+  "question": "What colour is your sky right now? Tell me below, with your city."
+}

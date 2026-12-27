@@ -1,0 +1,48 @@
+/*
+ * Adds captions, handle, music and covers to the clean plates, once per platform.
+ *   node finish.js            out/sky-youtube.mp4, out/sky-instagram.mp4, covers and paste-ready captions
+ *   node finish.js --at 5 11  out/cap-5.jpg ...   caption stills only
+ *   node finish.js --covers   covers only (needs out/cover-9x16.jpg and out/cover-16x9.jpg backgrounds)
+ */
+const fs = require("fs"), path = require("path"), { spawn, execFileSync } = require("child_process"), { chromium } = require("playwright");
+const HANDLES = { youtube: "@Insightloopin", instagram: "@insightloop_in" }, FPS = 24, out = path.join(__dirname, "out"), S = JSON.parse(fs.readFileSync(path.join(__dirname, "script.json"))), FF = process.env.FFMPEG || "ffmpeg";
+const MUSIC = path.join(__dirname, "../physics-reels/music.js"), plate = (i) => path.join(out, "plates", String(i).padStart(5, "0") + ".png");
+function inPage() {
+  const F = '"Inter Display", Inter, "Liberation Sans", sans-serif', c = document.createElement("canvas"), g = c.getContext("2d"), ez = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+  const img = (src) => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
+  const wrap = (t, w) => { const L = [[]]; for (const x of t.split(" ")) { if (L.at(-1).length && g.measureText([...L.at(-1), x].join(" ")).width > w) L.push([]); L.at(-1).push(x); } return L; };
+  const shade = (on) => { g.shadowColor = on ? "rgba(0,8,24,.55)" : "transparent"; g.shadowBlur = on ? 26 : 0; g.shadowOffsetY = on ? 3 : 0; };
+  function words(t, hi, col, x, y, size, w, lh, a, weight = 800) { g.font = `${weight} ${size}px ${F}`; g.letterSpacing = `${-size * .022}px`; const sp = g.measureText(" ").width; let n = 0; for (const l of wrap(t, w)) { let X = x; for (const k of l) { const p = ez(a * 2.6 - n++ * .16); g.globalAlpha = p; g.fillStyle = k === hi ? col : "#fff"; g.fillText(k, X, y + (1 - p) * 22); X += g.measureText(k).width + sp; } y += size * lh; } g.letterSpacing = "0px"; g.globalAlpha = 1; return y; }
+  window.compose = async (src, t, S, handle) => { const im = await img(src); c.width = 1080; c.height = 1920; g.drawImage(im, 0, 0, 1080, 1920); g.textBaseline = "alphabetic";
+    let d = g.createLinearGradient(0, 0, 0, 900); d.addColorStop(0, "rgba(4,10,26,.50)"); d.addColorStop(1, "rgba(4,10,26,0)"); g.fillStyle = d; g.fillRect(0, 0, 1080, 900);
+    shade(true); g.globalAlpha = .9; g.fillStyle = "#fff"; g.font = `600 34px ${F}`; g.fillText(handle, 84, 268); g.globalAlpha = 1;
+    for (const k of S.captions) { if (t < k.from || t >= k.to) continue; const a = k.from === 0 ? t + 1 : t - k.from; g.save(); g.globalAlpha = 1; const fade = k.to >= 24 ? 1 : Math.min(1, (k.to - t) / .18);
+      const lay = document.createElement("canvas"); void lay; g.filter = "none"; if (fade < 1) g.translate(0, -(1 - fade) * 14);
+      if (k.text) { let y = words(k.text, k.hi, k.color, 84, 392, 88, 912, 1.08, a);
+        if (k.bars) { y += 8; const m = 760; k.bars.forEach(([n, v, col], i) => { const p = ez((a - .5 - i * .15) / .7), yy = y + i * 84; g.fillStyle = "rgba(6,14,32,.42)"; shade(false); g.beginPath(); g.roundRect(84, yy, m, 58, 10); g.fill(); g.fillStyle = col; g.beginPath(); g.roundRect(84, yy, Math.max(20, m * v / 1.9 * p), 58, 10); g.fill(); g.fillStyle = "#0b1226"; g.globalAlpha = p; g.font = `700 32px ${F}`; g.fillText(`${n}  ${v.toFixed(1)}×`, 106, yy + 41); g.globalAlpha = 1; }); shade(true); g.fillStyle = "#fff"; g.globalAlpha = ez((a - .8) / .5) * .92; g.font = `500 32px ${F}`; g.fillText(k.note, 84, y + 218); }
+        if (k.sub) { g.globalAlpha = ez((a - .9) / .5); g.fillStyle = "#fff"; g.font = `600 42px ${F}`; g.fillText(k.sub, 84, y + 6); }
+        if (k.follow) { const p = ez((a - 1.1) / .6); g.globalAlpha = p; shade(false); g.fillStyle = "#fff"; g.font = `700 42px ${F}`; const s = `Follow ${handle}`, w = g.measureText(s).width; g.beginPath(); g.roundRect(84, y - 26, w + 72, 92, 46); g.fill(); g.fillStyle = "#22163f"; g.fillText(s, 120, y + 35); } }
+      if (k.card) { const p = ez(a / .5), q = k.card; g.globalAlpha = p; shade(false); g.fillStyle = "rgba(8,14,30,.80)"; g.beginPath(); g.roundRect(64, 330 + (1 - p) * 30, 952, 600, 28); g.fill(); g.fillStyle = "#ffd28a"; g.font = `700 30px ${F}`; g.fillText(q.tag, 116, 410); q.rows.forEach(([n, s], i) => { g.globalAlpha = ez((a - .25 - i * .35) / .5); g.fillStyle = "#fff"; g.font = `800 104px ${F}`; g.fillText(n, 116, 530 + i * 150); const w = 290; g.font = `600 40px ${F}`; g.fillStyle = "#dfe7f7"; wrap(s, 540).forEach((l, z, L) => g.fillText(l.join(" "), 116 + w, 530 + i * 150 - (L.length > 1 ? 44 : 20) + z * 48)); }); g.globalAlpha = ez((a - .9) / .5); g.fillStyle = "rgba(255,255,255,.25)"; g.fillRect(116, 750, 848, 2); g.fillStyle = "#fff"; g.font = `600 34px ${F}`; g.fillText(q.src, 116, 812); g.fillStyle = "#b9c6df"; g.font = `500 31px ${F}`; g.fillText(q.url, 116, 866); }
+      g.restore(); }
+    shade(false); g.globalAlpha = 1; return c.toDataURL("image/jpeg", .96).split(",")[1]; };
+  window.cover = async (src, w, h, S, handle) => { const im = await img(src), v = h > w; c.width = w; c.height = h; const s = Math.max(w / im.width, h / im.height); g.drawImage(im, (w - im.width * s) / 2, (h - im.height * s) / 2, im.width * s, im.height * s); const size = v ? 190 : 142, x = v ? 84 : 70; let y = v ? 640 : 262;
+    const d = v ? g.createLinearGradient(0, 250, 0, 1300) : g.createLinearGradient(0, 0, w * .85, 0); d.addColorStop(0, v ? "rgba(12,6,30,0)" : "rgba(12,6,30,.62)"); d.addColorStop(v ? .4 : .5, "rgba(12,6,30,.40)"); d.addColorStop(1, "rgba(12,6,30,0)"); g.fillStyle = d; g.fillRect(0, 0, w, h);
+    shade(true); g.fillStyle = "#ffd28a"; g.font = `700 ${v ? 38 : 28}px ${F}`; g.fillText(S.cover.tag, x + 4, y - size * 1.05); g.font = `900 ${size}px ${F}`; g.letterSpacing = `${-size * .03}px`; for (const l of S.cover.lines) { g.fillStyle = l === S.cover.hi ? "#c3a8ff" : "#fff"; g.fillText(l, x, y); y += size; } g.letterSpacing = "0px"; g.fillStyle = "#fff"; g.font = `600 ${v ? 44 : 32}px ${F}`; g.fillText(handle, x + 4, y - size * .35); shade(false); return c.toDataURL("image/png").split(",")[1]; };
+}
+(async () => {
+  const A = process.argv, launch = { args: ["--autoplay-policy=no-user-gesture-required"] }; if (fs.existsSync("/opt/pw-browsers/chromium")) launch.executablePath = "/opt/pw-browsers/chromium";
+  const b = await chromium.launch(launch), p = await b.newPage(); await p.evaluate(`(${inPage})()`); await p.evaluate(() => Promise.all(["800", "600", "700"].map((w) => document.fonts.load(w + ' 40px "Inter Display"'))));
+  const at = (i) => { while (i > 0 && !fs.existsSync(plate(i))) i--; return plate(i); };   // while plates are still rendering, preview on the latest one
+  const uri = (f) => `data:image/${f.endsWith("png") ? "png" : "jpeg"};base64,` + fs.readFileSync(f, "base64"), comp = (i, h) => p.evaluate(([s, t, S, h]) => compose(s, t, S, h), [uri(at(i)), i / FPS, S, h]);
+  if (A.includes("--at")) { for (const t of A.slice(A.indexOf("--at") + 1).map(Number)) fs.writeFileSync(path.join(out, `cap-${t}.jpg`), Buffer.from(await comp(Math.round(t * FPS), HANDLES.instagram), "base64")); return b.close(); }
+  for (const [pl, h] of Object.entries(HANDLES)) { for (const [n, w, z] of pl === "youtube" ? [["9x16", 1080, 1920], ["16x9", 1280, 720]] : [["9x16", 1080, 1920]]) fs.writeFileSync(path.join(out, `sky-${pl}-cover-${n}.png`), Buffer.from(await p.evaluate(([s, w, z, S, h]) => cover(s, w, z, S, h), [uri(path.join(out, `cover-${n}.jpg`)), w, z, S, h]), "base64"));
+    const y = pl === "youtube"; fs.writeFileSync(path.join(out, `sky-${pl}-${y ? "upload" : "caption"}.txt`), y ? `TITLE\n${S.youtube.title}\n\nDESCRIPTION\n${S.body}\n\nFollow ${h} for more.\n\n${S.youtube.hashtags}\n\nPINNED COMMENT\n${S.question}\n` : `${S.body}\n\n${S.question}\n\nSave this for your next sunset, and follow ${h} for more.\n\n${S.instagram.hashtags}\n`); }
+  if (A.includes("--covers")) return b.close();
+  let n = 0; while (fs.existsSync(plate(n))) n++; const secs = n / FPS, wav = path.join(out, "music.webm");
+  await p.addScriptTag({ path: MUSIC }); fs.writeFileSync(wav, Buffer.from(await p.evaluate(async (d) => music.encode(await music.render(d + .3, 5, { volume: 1 })), secs), "base64"));
+  for (const [pl, h] of Object.entries(HANDLES)) { const f = path.join(out, `sky-${pl}.mp4`);
+    // music plus a quiet synthetic surf under it; loudness set to the usual social-media level
+    const ff = spawn(FF, ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "pipe:0", "-i", wav, "-f", "lavfi", "-i", `anoisesrc=color=pink:r=48000:d=${secs}:seed=3`, "-filter_complex", `[2:a]lowpass=f=900,highpass=f=90,volume='0.10*(0.55+0.45*sin(2*PI*t/6.3))':eval=frame[s];[1:a][s]amix=inputs=2:duration=shortest:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=9,afade=t=out:st=${secs - 1.2}:d=1.2[a]`, "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", String(secs), "-movflags", "+faststart", f], { stdio: ["pipe", "inherit", "inherit"] }), end = new Promise((r, j) => ff.on("close", (c) => (c ? j(Error("ffmpeg " + c)) : r())));
+    for (let i = 0; i < n; i++) if (!ff.stdin.write(Buffer.from(await comp(i, h), "base64"))) await new Promise((r) => ff.stdin.once("drain", r)); ff.stdin.end(); await end; console.log(f); }
+  await b.close();
+})().catch((e) => { console.error(e); process.exit(1); });

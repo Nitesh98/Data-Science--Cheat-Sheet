@@ -1,0 +1,32 @@
+/* Shots, camera moves and the render passes. window.film.draw(shot, k, frame) draws one clean plate (k = 0..1 through the shot). */
+const cv = document.getElementById("c"), gl = cv.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false });
+gl.getExtension("EXT_color_buffer_float"); gl.getExtension("EXT_float_blend"); gl.getExtension("OES_texture_float_linear"); gl.bindVertexArray(gl.createVertexArray());
+let W, H, P = {}, T = {}, terrain;
+const prog = (fs) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p; };
+const target = (w, h) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; };
+// runs one pass; big passes are split into tiles so a slow software GPU never times out
+function pass(p, dst, tex, uni, tiles = 1) { gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.f : null); const w = dst ? dst.w : W, h = dst ? dst.h : H; gl.viewport(0, 0, w, h); let i = 0;
+  for (const [n, t] of Object.entries(tex)) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(t.three ? gl.TEXTURE_3D : gl.TEXTURE_2D, t.t); gl.uniform1i(gl.getUniformLocation(p, n), i++); }
+  for (const [n, v] of Object.entries(uni)) { const l = gl.getUniformLocation(p, n); if (!l) continue; if (typeof v === "number") gl.uniform1f(l, v); else gl["uniform" + v.length + "fv"](l, v); }
+  gl.enable(gl.SCISSOR_TEST); for (let y = 0; y < tiles; y++) { const a = Math.floor(h * y / tiles), b = Math.floor(h * (y + 1) / tiles); gl.scissor(0, a, w, b - a); gl.drawArrays(gl.TRIANGLES, 0, 3); if (tiles > 1) gl.finish(); } gl.disable(gl.SCISSOR_TEST); }
+async function init(w, h, get) { cv.width = W = w; cv.height = H = h; for (const [k, s] of Object.entries({ TRANS, MULTI, SKY, MAIN, CLOUD, COMP, DOWN, POST })) P[k] = prog(s);
+  const f = new Float32Array(await get("terrain.bin")), c = new Uint8Array(await get("cloud.bin")); terrain = f;
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 2048, 2048, 0, gl.RGBA, gl.FLOAT, f); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); T.land = { t };
+  const q = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, q); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RG8, 128, 128, 128, 0, gl.RG, gl.UNSIGNED_BYTE, c); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); T.noise = { t: q, three: true };
+  T.trans = target(256, 64); T.multi = target(32, 32); T.sky = target(256, 160); T.main = target(W, H); T.cloud = target(W >> 1, H >> 1); T.comp = target(W, H); T.b1 = target(W >> 2, H >> 2); T.b2 = target(W >> 4, H >> 4); T.b3 = target(W >> 5, H >> 5);
+  pass(P.TRANS, T.trans, {}, {}); pass(P.MULTI, T.multi, { uT: T.trans }, {}); }
+const ground = (x, z) => { const i = Math.round((x / 14 + .5) * 2048), j = Math.round((z / 14 + .5) * 2048); return i < 0 || j < 0 || i > 2047 || j > 2047 ? -.16 : terrain[(j * 2048 + i) * 4]; };
+const lerp = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : a + (b - a) * k, val = (v, k) => (v && v.from !== undefined ? lerp(v.from, v.to, k) : v);
+const norm = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+function camera(s, k) { const c = val(s.cam, k), a = val(s.look, k), f = norm(a.map((v, i) => v - c[i])), r0 = norm(cross(f, [0, 1, 0])), u0 = cross(r0, f), b = val(s.roll || 0, k), r = r0.map((v, i) => v * Math.cos(b) + u0[i] * Math.sin(b)); return { uCam: c, uFwd: f, uRight: r, uUp: cross(r, f) }; }
+function draw(s, k, frame, secs) { const c = camera(s, k), dk = 1 / (24 * secs), p = camera(s, k - dk), el = val(s.sun, k)[0] * Math.PI / 180, az = val(s.sun, k)[1] * Math.PI / 180, tm = (s.t0 || 0) + k * secs;
+  const uSun = [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)], lapse = val(s.clouds || [0, 0], k);
+  const u = { ...c, uSun, uH: Math.max(.002, c.uCam[1]), uFov: val(s.fov, k) * Math.PI / 180, uTime: tm * (s.speed || 1), uFrame: frame, uCover: s.cover ?? .4, uSnow: s.snow ?? 1.5, uWave: s.wave ?? 1, uCloudO: lapse, uCloudT: (s.boil || .1) * k, uRes: [W, H], uExp: val(s.exp, k), uWarm: s.warm ?? 1, uShut: .5, pCam: p.uCam, pFwd: p.uFwd, pRight: p.uRight, pUp: p.uUp };
+  pass(P.SKY, T.sky, { uT: T.trans, uM: T.multi }, u); const w = { uT: T.trans, uM: T.multi, uS: T.sky, uH0: T.land, uC: T.noise };
+  // several sub-pixel samples per frame, averaged, so edges and water glints don't shimmer
+  const J = [[-.25, -.25], [.25, .25], [.25, -.25], [-.25, .25]].slice(0, film.samples); J.forEach((j, i) => { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 1 / (i + 1)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); pass(P.MAIN, T.main, w, { ...u, uJit: J.length > 1 ? j : [0, 0] }, 8); gl.disable(gl.BLEND); });
+  pass(P.CLOUD, T.cloud, { ...w, uG: T.main }, { ...u, uRes: [T.cloud.w, T.cloud.h] }, 4); pass(P.COMP, T.comp, { uG: T.main, uK: T.cloud }, { ...u, uKR: [T.cloud.w, T.cloud.h] });
+  for (const [a, b, n] of [[T.comp, T.b1, 1], [T.b1, T.b2, 0], [T.b2, T.b3, 0]]) pass(P.DOWN, b, { uG: a }, { uRes: [b.w, b.h], uFirst: n }); pass(P.POST, null, { uG: T.comp, uB1: T.b1, uB2: T.b2, uB3: T.b3 }, u); gl.finish(); }
+window.film = { samples: 2, init, draw, ground, png: () => cv.toDataURL("image/png").split(",")[1], jpg: (q) => cv.toDataURL("image/jpeg", q).split(",")[1] };
